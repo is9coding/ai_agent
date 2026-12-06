@@ -1,0 +1,1 @@
+MAX_READ_LENGTH: int = 10000
