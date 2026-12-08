@@ -24,3 +24,26 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
 
     except (OSError, TypeError, ValueError, FileExistsError, FileNotFoundError) as e:
         return f"Error: {e}"
+
+
+schema_write_file: dict[str, object] = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Creates or overwrites a text file within the permitted working directory, creating parent directories as needed. Existing files are overwritten.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Path to the file to create or overwrite. It must resolve within the permitted working directory.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Text content to write to the file.",
+                },
+            },
+            "required": ["file_path", "content"],
+        },
+    },
+}

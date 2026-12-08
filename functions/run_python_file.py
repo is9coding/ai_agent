@@ -49,3 +49,27 @@ def run_python_file(
         subprocess.CalledProcessError,
     ) as e:
         return f"Error: {e}"
+
+
+schema_run_python_file: dict[str, object] = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Runs a Python file within the permitted working directory with optional command-line arguments. Captures the program's stdout and stderr and returns them with its exit status. Execution times out after 30 seconds; errors are returned if the file cannot be run or exits unsuccessfully.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Path to the Python file to run. It must resolve within the permitted working directory.",
+                },
+                "args": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional command-line arguments to pass to the Python file.",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}

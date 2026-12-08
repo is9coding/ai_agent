@@ -24,19 +24,17 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         return f"Error: {e}"
 
 
-schema_get_files_info: dict[
-    str, str | dict[str, str | dict[str, str | dict[str, str | dict[str, str]]]]
-] = {
+schema_get_files_info: dict[str, object] = {
     "type": "function",
     "function": {
         "name": "get_files_info",
-        "description": "Lists files in a specified directory relative to the working directory, providing file size and directory status",
+        "description": "Lists the immediate contents of a directory within the permitted working directory. Prints each entry's size and whether it is a directory; does not recurse. If directory is omitted, lists the working directory itself.",
         "parameters": {
             "type": "object",
             "properties": {
                 "directory": {
                     "type": "string",
-                    "description": "Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                    "description": "Directory path to list, relative to the working directory. Defaults to '.' (the working directory itself).",
                 },
             },
         },
