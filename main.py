@@ -1,6 +1,6 @@
-import os, argparse, json
+import os, argparse, json, sys
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, RateLimitError
 from prompts import system_prompt
 from call_function import available_functions, call_function
 
@@ -25,29 +25,44 @@ def main():
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
-
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        temperature=0,
-        tools=available_functions,
+    for _ in range(20):
+        message = model_calls(client=client, messages=messages, args=args)
+        messages.append(message)
+        if message.tool_calls:
+            for tool_call in message.tool_calls:
+                result_message = call_function(tool_call)
+                messages.append(result_message)
+        else:
+            print(f"{message.content}")
+            return
+    print(
+        "Error: Max loop limit reached without reaching a conclusion.",
+        file=sys.stderr,
     )
+    sys.exit(1)
 
+
+def model_calls(client, messages, args):
+    try:
+        response = client.chat.completions.create(
+            model="openrouter/free",
+            messages=messages,
+            temperature=0,
+            tools=available_functions,
+        )
+    except RateLimitError:
+        print(
+            "FREE API RATE LIMIT REACHED: TRY AGAIN TOMORROW AFTER 5:30AM.",
+            file=sys.stderr,
+        )
+        sys.exit("Error: system exited due to no more API credit.")
     if response.usage is None:
         raise RuntimeError("API request failed.")
     if args.verbose is True:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {response.usage.prompt_tokens}")
         print(f"Response tokens: {response.usage.completion_tokens}")
-
-    message = response.choices[0].message
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            # function_args = json.loads(tool_call.function.arguments or "{}")
-            result_message = call_function(tool_call)
-            print(f"-> {result_message["content"]}")
-    else:
-        print(f"{response.choices[0].message.content}")
+    return response.choices[0].message
 
 
 main()

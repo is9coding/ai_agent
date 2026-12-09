@@ -14,12 +14,11 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
             return f'Error: "{directory}" is not a directory'
 
         target_dir_content = os.listdir(target_dir)
+        result = ""
         for content in target_dir_content:
-            print(
-                f"{content}: file_size={os.path.getsize(os.path.join(target_dir, content))}, is_dir={os.path.isdir(os.path.join(target_dir, content))}"
-            )
+            result += f"{content}: file_size={os.path.getsize(os.path.join(target_dir, content))}, is_dir={os.path.isdir(os.path.join(target_dir, content))}/n"
 
-        return f'Success: "{directory}" is within the working directory'
+        return result[0:-1]
     except (OSError, ValueError, TypeError) as e:
         return f"Error: {e}"
 
