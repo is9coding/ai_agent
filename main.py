@@ -7,11 +7,11 @@ from call_function import available_functions, call_function
 
 def main():
     load_dotenv()
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+    api_key = os.environ.get("NEMOTRON3_API_KEY")
     if api_key is None:
         raise RuntimeError("No API Key found")
     client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://integrate.api.nvidia.com/v1",
         api_key=api_key,
     )
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -45,7 +45,7 @@ def main():
 def model_calls(client, messages, args):
     try:
         response = client.chat.completions.create(
-            model="openrouter/free",
+            model="nvidia/nemotron-3-ultra-550b-a55b",
             messages=messages,
             temperature=0,
             tools=available_functions,
